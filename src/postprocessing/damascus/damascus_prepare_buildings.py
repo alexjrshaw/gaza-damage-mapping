@@ -32,7 +32,7 @@ from src.data.transfer_cities.constants_transfer import TRANSFER_CITIES
 
 CITY = "DAM_BOX"
 FOOTPRINTS_FP = DATA_PATH / "syria" / "footprints" / "overture_buildings_geom.parquet"
-ADMIN_GDB = DATA_PATH.parent / "src" / "syria" / "data" / "raw" / "syr_admin_boundaries.gdb"
+ADMIN_GDB = DATA_PATH.parent / "src" / "syria" / "data" / "raw" / "syr_admin_boundaries.gdb" / "syr_admin_boundaries.gdb"
 ADMIN_LAYER = "syr_admin1"
 ADMIN_FIELD = "adm1_name"
 OUT_FP = DATA_PATH / "transfer_cities" / "dam_box" / "damascus_buildings.parquet"
