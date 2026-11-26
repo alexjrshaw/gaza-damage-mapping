@@ -257,3 +257,125 @@ TRANSFER_CITIES["MOS_RETRAINED_EAST_ONLY"] = {
     / "mos"
     / "unosat_labels_east_bank_only.geojson",
 }
+# ---------------------------------------------------------------------------
+# Damascus proof of concept - paste at the end of src/data/transfer_cities/constants_transfer.py
+# (after TRANSFER_CITIES["MOS_RETRAINED_EAST_ONLY"], the same place and style).
+#
+# Two entries, one assessment date each, exactly as the four transfer cities:
+#
+#   DAM   UNOSAT 1132, image date 2016-04-02, AOIs 1, 7, 9    windows  T0, t1, t2, t3
+#         label 0: T0, t1, t2 (end <= conflict_start)           label 1: t3
+#   DAM2  UNOSAT 1201 epoch 2, image date 2017-12-03, AOI 1   windows  T0, t1, t2, t13
+#         label 0: T0, t1, t2                                    label 1: t13  (one assessment window)
+#
+# conflict_start = 2016-02-05, the same compromise as Aleppo (t1 and t2 are the pre-conflict windows).
+# ORBITS: fill in from the orbit survey of the study box (orbit_survey.py), as for the transfer cities.
+# The evaluation counts every window that ends after conflict_start as label 1, so DAM2 lists only t13 after t2.
+# ---------------------------------------------------------------------------
+DAM_CONFLICT_START = "2016-02-05"
+DAM_ORBITS = [14, 21, 87]
+DAM_PRE_PERIOD = ("2014-10-06", "2015-10-05")  # T0, one-year baseline from the first Sentinel-1A image
+DAM_T1 = ("2015-10-06", "2015-12-05")  # label 0
+DAM_T2 = ("2015-12-06", "2016-02-05")  # label 0
+DAM_T3 = ("2016-02-06", "2016-04-05")  # label 1 (UNOSAT 1132 image date 2016-04-02)
+DAM_T13 = ("2017-10-06", "2017-12-05")  # label 1 (UNOSAT 1201 epoch 2 image date 2017-12-03)
+
+TRANSFER_CITIES["DAM"] = {
+    "city_name": "Damascus",
+    "country": "Syria",
+    "conflict_start": DAM_CONFLICT_START,
+    "assessment_date": "2016-04-02",
+    "orbits": DAM_ORBITS,
+    "pre_period": DAM_PRE_PERIOD,
+    "post_periods": [DAM_T1, DAM_T2, DAM_T3],
+    "unosat_labels": TRANSFER_DATA_DIR / "dam" / "unosat_labels.geojson",
+    "unosat_aoi": TRANSFER_DATA_DIR / "dam" / "unosat_aoi.geojson",
+    "gee_start": "2014-10-01",
+    "gee_end": "2016-04-06",
+    "label_0_windows": 3,
+    "label_1_windows": 1,
+}
+
+# Retrain on AOI 7, test on AOIs 1 and 9 (same pattern as MOS_RETRAINED_EAST_ONLY: same windows, own label file)
+TRANSFER_CITIES["DAM_TRAIN_AOI7"] = {
+    **TRANSFER_CITIES["DAM"],
+    "unosat_labels": TRANSFER_DATA_DIR / "dam" / "unosat_labels_train_aoi7.geojson",
+}
+TRANSFER_CITIES["DAM_TEST_AOI1_9"] = {
+    **TRANSFER_CITIES["DAM"],
+    "unosat_labels": TRANSFER_DATA_DIR / "dam" / "unosat_labels_test_aoi1_9.geojson",
+}
+
+TRANSFER_CITIES["DAM2"] = {
+    "city_name": "Damascus (1201, Dec 2017)",
+    "country": "Syria",
+    "conflict_start": DAM_CONFLICT_START,
+    "assessment_date": "2017-12-03",
+    "orbits": DAM_ORBITS,
+    "pre_period": DAM_PRE_PERIOD,
+    "post_periods": [DAM_T1, DAM_T2, DAM_T13],
+    "unosat_labels": TRANSFER_DATA_DIR / "dam2" / "unosat_labels.geojson",
+    "unosat_aoi": TRANSFER_DATA_DIR / "dam2" / "unosat_aoi.geojson",
+    "gee_start": "2014-10-01",
+    "gee_end": "2017-12-06",
+    "label_0_windows": 3,
+    "label_1_windows": 1,
+}
+
+# ---------------------------------------------------------------------------
+# Damascus retrain entries - paste at the end of constants_transfer.py, AFTER the DAM / DAM_TRAIN_AOI7 /
+# DAM_TEST_AOI1_9 / DAM2 block you already added. Same pattern as MOS_RETRAINED_EAST_ONLY: the same windows and the
+# same label files as the zero-shot entries, under a name of their own because evaluate_pixel_transfer.py reads
+# probability_rasters/{city_id}, so each model's rasters need their own folder name.
+#
+#   DAM_TEST_AOI1_9              zero-shot, Test A  (probability_rasters/DAM_TEST_AOI1_9 is a symlink to .../DAM)
+#   DAM2                         zero-shot, Test B
+#   DAM_RETRAINED_TEST_AOI1_9    AOI 7-trained model, Test A  (written by damascus_retrain_pixel_inference.py --target dam)
+#   DAM2_RETRAINED               AOI 7-trained model, Test B  (written by ... --target dam2)
+# ---------------------------------------------------------------------------
+TRANSFER_CITIES["DAM_RETRAINED_TEST_AOI1_9"] = {**TRANSFER_CITIES["DAM_TEST_AOI1_9"]}
+TRANSFER_CITIES["DAM2_RETRAINED"] = {**TRANSFER_CITIES["DAM2"]}
+
+# ---------------------------------------------------------------------------
+# Damascus production windows - paste at the END of src/data/transfer_cities/constants_transfer.py, after the DAM / DAM2 /
+# DAM_RETRAINED entries. It exists only so that  orbit_survey.py --city DAM_PROD  and  ee_production.py plan --city DAM_PROD
+# can read the full window list (T0, t1 ... t14) the same way they read Aleppo's or Raqqa's. Nothing else uses it.
+#
+# Window numbering that results (ee_production.py city windows are w01, w02, ...):
+#   w01 T0 (baseline)  w02 t1  w03 t2  |  w04 t3  w05 t4 ... w14 t13  w15 t14
+# pre windows for Equation 3: w01 w02 w03 (T0, t1, t2)      post windows: w04 ... w15 (t3 ... t14)
+# ---------------------------------------------------------------------------
+DAM_T4 = ("2016-04-06", "2016-06-05")
+DAM_T5 = ("2016-06-06", "2016-08-05")
+DAM_T6 = ("2016-08-06", "2016-10-05")
+DAM_T7 = ("2016-10-06", "2016-12-05")
+DAM_T8 = ("2016-12-06", "2017-02-05")
+DAM_T9 = ("2017-02-06", "2017-04-05")
+DAM_T10 = ("2017-04-06", "2017-06-05")
+DAM_T11 = ("2017-06-06", "2017-08-05")
+DAM_T12 = ("2017-08-06", "2017-10-05")
+DAM_T14 = ("2025-10-06", "2025-12-05")  # exploratory (eight years after the labels)
+
+TRANSFER_CITIES["DAM_PROD"] = {
+    **TRANSFER_CITIES["DAM"],
+    "city_name": "Damascus (production windows)",
+    "post_periods": [DAM_T1, DAM_T2, DAM_T3, DAM_T4, DAM_T5, DAM_T6, DAM_T7, DAM_T8, DAM_T9, DAM_T10, DAM_T11, DAM_T12, DAM_T13, DAM_T14],
+}
+
+# ---------------------------------------------------------------------------
+# Damascus study box, run locally as in Gaza - paste at the END of src/data/transfer_cities/constants_transfer.py, after the
+# DAM_PROD entry. It describes the whole study box (36.19 33.44 36.52 33.58) as one "city" for the transfer-city scripts:
+#   export_feature_rasters_transfer.py --city DAM_BOX      (28-band features per window x orbit x z12 tile)
+#   download_feature_rasters_transfer.py --city DAM_BOX
+#   pixel_inference_transfer.py --city DAM_BOX             (Gaza model, orbit-averaged probabilities)
+# Same windows as DAM_PROD (w01 = T0, w02 = t1 ... w15 = t14) and the same fixed orbit list as DAM and DAM2 (Gaza's orbit method:
+# every orbit for every tile, probabilities averaged over the orbits that have data). The only box-specific settings are the AOI
+# file (the box polygon, written by the one-line command in the instructions) and gee_end, which must cover t14.
+# ---------------------------------------------------------------------------
+TRANSFER_CITIES["DAM_BOX"] = {
+    **TRANSFER_CITIES["DAM_PROD"],
+    "city_name": "Damascus (study box)",
+    "unosat_aoi": TRANSFER_DATA_DIR / "dam_box" / "unosat_aoi.geojson",
+    "gee_start": "2014-10-01",
+    "gee_end": "2025-12-06",  # t14 ends 2025-12-05; the end date is exclusive in Earth Engine (as DAM: t3 ends 2016-04-05, gee_end 2016-04-06)
+}
