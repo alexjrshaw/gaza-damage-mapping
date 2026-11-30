@@ -379,3 +379,88 @@ TRANSFER_CITIES["DAM_BOX"] = {
     "gee_start": "2014-10-01",
     "gee_end": "2025-12-06",  # t14 ends 2025-12-05; the end date is exclusive in Earth Engine (as DAM: t3 ends 2016-04-05, gee_end 2016-04-06)
 }
+
+# ---------------------------------------------------------------------------
+# Syria-wide city assessments, Aleppo and Raqqa - paste at the END of src/data/transfer_cities/constants_transfer.py, after the
+# Damascus entries (it reuses DAM_CONFLICT_START, DAM_PRE_PERIOD and DAM_T1 ... DAM_T14, so it must come after the DAM_PROD block).
+#
+# REPLACES the two blocks pasted earlier ("Aleppo and Deir ez-Zor city assessments" and "Raqqa city assessment"): delete those
+# blocks from constants_transfer.py first, including the Deir ez-Zor entries, which are not used.
+#
+# Exactly the Damascus window set, full 2-month windows, for all three cities:
+#   T0 = 2014-10-06 .. 2015-10-05, t1 ... t13 (2015-10-06 .. 2017-12-05), t14 = 2025-10-06 .. 2025-12-05, conflict_start 2016-02-05.
+#   Box run (dense inference): T0, t1 ... t14 (w01 ... w15), as DAM_BOX.   pre windows w01-w03, post windows w04-w15.
+#   Accuracy test (label points):  label 0: T0, t1, t2     label 1: the window that contains the UNOSAT image date
+#       ALP_CITY   UNOSAT 1118, image date 2016-09-18   label 1: t6  (2016-08-06 .. 2016-10-05)
+#       RAQ_CITY   UNOSAT 1192, image date 2017-10-21   label 1: t13 (2017-10-06 .. 2017-12-05)
+#       *_TRAIN / *_TEST   the east / west label strips (same windows, own label file), as DAM_TRAIN_AOI7 and DAM_TEST_AOI1_9
+#
+# Keys: ALP_CITY*, ALP_BOX, RAQ_CITY*, RAQ_BOX are the Syria-wide run. The dissertation's "ALP" and "RAQ" transfer-city entries are
+# not touched, so their feature rasters, probabilities and accuracy results stay separate (they are stored under the entry key).
+# ORBITS: fill in from the orbit survey of each box (orbit_survey.py --city ALP_BOX / RAQ_BOX).
+# The retrained-model entries (as DAM_RETRAINED_TEST_AOI1_9 / DAM2_RETRAINED) come after the retraining step.
+# ---------------------------------------------------------------------------
+ALP_CITY_ORBITS = [116, 14, 21]  # orbit survey of the Aleppo box
+RAQ_CITY_ORBITS = [116, 123]  # orbit survey of the Raqqa box (43 covers only 2 tiles, which 116 and 123 also cover)
+
+TRANSFER_CITIES["ALP_CITY"] = {
+    "city_name": "Aleppo, Syria-wide run (1118, Sep 2016)",
+    "country": "Syria",
+    "conflict_start": DAM_CONFLICT_START,
+    "assessment_date": "2016-09-18",
+    "orbits": ALP_CITY_ORBITS,
+    "pre_period": DAM_PRE_PERIOD,
+    "post_periods": [DAM_T1, DAM_T2, DAM_T6],
+    "unosat_labels": TRANSFER_DATA_DIR / "alp_city" / "unosat_labels.geojson",
+    "unosat_aoi": TRANSFER_DATA_DIR / "alp_city" / "unosat_aoi.geojson",
+    "gee_start": "2014-10-01",
+    "gee_end": "2016-10-06",  # t6 ends 2016-10-05; the end date is exclusive in Earth Engine (as DAM)
+    "label_0_windows": 3,
+    "label_1_windows": 1,
+}
+TRANSFER_CITIES["ALP_CITY_TRAIN"] = {
+    **TRANSFER_CITIES["ALP_CITY"],
+    "unosat_labels": TRANSFER_DATA_DIR / "alp_city" / "unosat_labels_train.geojson",
+}
+TRANSFER_CITIES["ALP_CITY_TEST"] = {
+    **TRANSFER_CITIES["ALP_CITY"],
+    "unosat_labels": TRANSFER_DATA_DIR / "alp_city" / "unosat_labels_test.geojson",
+}
+TRANSFER_CITIES["ALP_BOX"] = {
+    **TRANSFER_CITIES["ALP_CITY"],
+    "city_name": "Aleppo, Syria-wide run (study box)",
+    "post_periods": [DAM_T1, DAM_T2, DAM_T3, DAM_T4, DAM_T5, DAM_T6, DAM_T7, DAM_T8, DAM_T9, DAM_T10, DAM_T11, DAM_T12, DAM_T13, DAM_T14],
+    "unosat_aoi": TRANSFER_DATA_DIR / "alp_box" / "unosat_aoi.geojson",
+    "gee_end": "2025-12-06",  # t14 ends 2025-12-05 (as DAM_BOX)
+}
+
+TRANSFER_CITIES["RAQ_CITY"] = {
+    "city_name": "Raqqa, Syria-wide run (1192, Oct 2017)",
+    "country": "Syria",
+    "conflict_start": DAM_CONFLICT_START,
+    "assessment_date": "2017-10-21",
+    "orbits": RAQ_CITY_ORBITS,
+    "pre_period": DAM_PRE_PERIOD,
+    "post_periods": [DAM_T1, DAM_T2, DAM_T13],
+    "unosat_labels": TRANSFER_DATA_DIR / "raq_city" / "unosat_labels.geojson",
+    "unosat_aoi": TRANSFER_DATA_DIR / "raq_city" / "unosat_aoi.geojson",
+    "gee_start": "2014-10-01",
+    "gee_end": "2017-12-06",  # t13 ends 2017-12-05
+    "label_0_windows": 3,
+    "label_1_windows": 1,
+}
+TRANSFER_CITIES["RAQ_CITY_TRAIN"] = {
+    **TRANSFER_CITIES["RAQ_CITY"],
+    "unosat_labels": TRANSFER_DATA_DIR / "raq_city" / "unosat_labels_train.geojson",
+}
+TRANSFER_CITIES["RAQ_CITY_TEST"] = {
+    **TRANSFER_CITIES["RAQ_CITY"],
+    "unosat_labels": TRANSFER_DATA_DIR / "raq_city" / "unosat_labels_test.geojson",
+}
+TRANSFER_CITIES["RAQ_BOX"] = {
+    **TRANSFER_CITIES["RAQ_CITY"],
+    "city_name": "Raqqa, Syria-wide run (study box)",
+    "post_periods": [DAM_T1, DAM_T2, DAM_T3, DAM_T4, DAM_T5, DAM_T6, DAM_T7, DAM_T8, DAM_T9, DAM_T10, DAM_T11, DAM_T12, DAM_T13, DAM_T14],
+    "unosat_aoi": TRANSFER_DATA_DIR / "raq_box" / "unosat_aoi.geojson",
+    "gee_end": "2025-12-06",
+}
