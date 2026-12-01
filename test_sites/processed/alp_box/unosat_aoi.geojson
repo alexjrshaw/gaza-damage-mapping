@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "unosat_aoi",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{ "type": "Feature", "properties": { "aoi": "ALP_BOX", "city": "Aleppo (study box)", "country": "Syria", "assessment_date": "2016-09-18", "conflict_start": "2016-02-05" }, "geometry": { "type": "Polygon", "coordinates": [ [ [ 37.340476957140481, 36.088031135519778 ], [ 37.340476957140481, 36.341036673423588 ], [ 37.028259601859645, 36.341036673423588 ], [ 37.028259601859645, 36.088031135519778 ], [ 37.340476957140481, 36.088031135519778 ] ] ] } }
+]
+}

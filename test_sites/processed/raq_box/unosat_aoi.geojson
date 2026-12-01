@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "unosat_aoi",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{ "type": "Feature", "properties": { "aoi": "RAQ_BOX", "city": "Raqqa (study box)", "country": "Syria", "assessment_date": "2017-10-21", "conflict_start": "2016-02-05" }, "geometry": { "type": "Polygon", "coordinates": [ [ [ 39.126990856781319, 35.854750141406285 ], [ 39.126990856781319, 36.051398244324446 ], [ 38.885133143218653, 36.051398244324446 ], [ 38.885133143218653, 35.854750141406285 ], [ 39.126990856781319, 35.854750141406285 ] ] ] } }
+]
+}
