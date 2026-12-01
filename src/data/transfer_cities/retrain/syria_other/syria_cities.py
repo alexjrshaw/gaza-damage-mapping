@@ -13,7 +13,13 @@ Per city:
   retrained_test  the same labels scored with the retrained model (probability_rasters/<retrained_test>)
   train_labels    the training strip (east), written by preprocess_city_unosat.py
   box             the study-box entry (all windows), used by the box run
+  box_dir         test_sites/processed/<box_dir>: the box polygon; also data/transfer_cities/<box_dir>: the buildings file
+  retrained_threshold   the retrained model's own threshold (lowest threshold with precision >= 90%, syria_optimal_threshold.py)
+  footprint_bbox  west,south,east,north for the Overture footprint download of the box (the box plus a small margin)
 """
+import argparse
+import sys
+
 ROOT = "/scratch/s1214882/gaza-damage-mapping"
 
 CITIES = {
@@ -24,6 +30,9 @@ CITIES = {
         retrained_test="ALP_CITY_RETRAINED_TEST",
         train_labels="test_sites/processed/alp_city/unosat_labels_train.geojson",
         box="ALP_BOX",
+        box_dir="alp_box",
+        retrained_threshold=0.555,
+        footprint_bbox="37.02,36.08,37.35,36.35",
         final_window="t6",
     ),
     "RAQ": dict(
@@ -33,6 +42,9 @@ CITIES = {
         retrained_test="RAQ_CITY_RETRAINED_TEST",
         train_labels="test_sites/processed/raq_city/unosat_labels_train.geojson",
         box="RAQ_BOX",
+        box_dir="raq_box",
+        retrained_threshold=0.565,
+        footprint_bbox="38.88,35.85,39.13,36.06",
         final_window="t13",
     ),
 }
@@ -52,3 +64,20 @@ def tests(code, model):
     c = CITIES[code]
     key = c["test"] if model == "zero-shot" else c["retrained_test"]
     return [(f"{c['name']}, west strip, scored at {c['final_window']}", key)]
+
+
+def city_from_argv():
+    """The --city value, read before the other arguments, for scripts whose module-level paths depend on the city."""
+    p = argparse.ArgumentParser(add_help=False)
+    p.add_argument("--city", choices=sorted(CITIES))
+    code = p.parse_known_args()[0].city
+    if code is None:
+        if any(a in ("-h", "--help") for a in sys.argv[1:]):
+            return "ALP"
+        sys.exit("--city ALP or --city RAQ is required")
+    return code
+
+
+def threshold_tag(t):
+    """The tNNN part of the buildings_damage_tNNN.parquet name that the classify script writes for threshold t (0-1)."""
+    return f"t{round(int(t * 255) / 255 * 100):03d}"
