@@ -464,3 +464,16 @@ TRANSFER_CITIES["RAQ_BOX"] = {
     "unosat_aoi": TRANSFER_DATA_DIR / "raq_box" / "unosat_aoi.geojson",
     "gee_end": "2025-12-06",
 }
+
+# ---------------------------------------------------------------------------
+# Syria-wide retrain entries - paste at the END of constants_transfer.py, after the ALP_CITY / RAQ_CITY block of
+# constants_syria_wide_snippet.py. Same pattern as DAM_RETRAINED_TEST_AOI1_9: the same windows and the same label file as the
+# zero-shot test entry, under a name of its own because evaluate_pixel_transfer.py reads probability_rasters/{city_id}, so each
+# model's rasters need their own folder name.
+#
+#   ALP_CITY_TEST / RAQ_CITY_TEST                zero-shot (Gaza model), west-strip labels (probability_rasters/<key> is a symlink to .../ALP_CITY)
+#   ALP_CITY_RETRAINED_TEST / RAQ_CITY_RETRAINED_TEST   east-strip-trained model, the same labels
+#                                                (written by syria_retrain_pixel_inference.py --city ALP / RAQ)
+# ---------------------------------------------------------------------------
+TRANSFER_CITIES["ALP_CITY_RETRAINED_TEST"] = {**TRANSFER_CITIES["ALP_CITY_TEST"]}
+TRANSFER_CITIES["RAQ_CITY_RETRAINED_TEST"] = {**TRANSFER_CITIES["RAQ_CITY_TEST"]}
