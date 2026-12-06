@@ -35,9 +35,9 @@ BASE = Path("data/transfer_cities/pixel_postprocessing")
 CASES = {
     "zs50": ("Zero-shot t=0.5", BASE / BOX / "buildings_damage_t050.parquet"),
     "zs67": ("Zero-shot t=0.67", BASE / BOX / "buildings_damage_t067.parquet"),
-    "rt41": (f"Retrained t={RT}", BASE / f"{BOX}_RETRAINED" / f"buildings_damage_{threshold_tag(RT)}.parquet"),
+    "rt": (f"Retrained t={RT}", BASE / f"{BOX}_RETRAINED" / f"buildings_damage_{threshold_tag(RT)}.parquet"),
 }
-PAIRS = [("zs67", "rt41"), ("zs50", "rt41"), ("zs50", "zs67")]
+PAIRS = [("zs67", "rt"), ("zs50", "rt"), ("zs50", "zs67")]
 OUT_FP = BASE / f"{BOX}_model_comparison_by_building.csv"
 
 

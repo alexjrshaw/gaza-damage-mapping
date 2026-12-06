@@ -26,6 +26,7 @@ Usage (from the repository root, in the alex environment, preferably in a screen
     python3 src/data/transfer_cities/retrain/syria_other/syria_box_run.py --city ALP --status    # look only: nothing downloaded or processed
     python3 src/data/transfer_cities/retrain/syria_other/syria_box_run.py --city ALP             # the loop
     python3 src/data/transfer_cities/retrain/syria_other/syria_box_run.py --city ALP --models zero-shot --keep-features
+    python3 src/data/transfer_cities/retrain/syria_other/syria_box_run.py --city RAQ --stale w01:COMPLETED=31   # window re-exported after a hang
 """
 import argparse
 import json
@@ -124,8 +125,16 @@ def main():
     ap.add_argument("--keep-features", action="store_true", help="do not delete the feature rasters after inference")
     ap.add_argument("--status", action="store_true", help="print the state of every window once and stop; downloads and processes nothing")
     ap.add_argument("--interval", type=int, default=120, help="seconds between passes")
+    ap.add_argument("--stale", nargs="*", default=[], metavar="wNN:STATE=N",
+                    help="for a window whose tiles were re-exported: ignore N old tasks in STATE, e.g. w01:COMPLETED=31 or w02:FAILED=11 "
+                         "(Earth Engine keeps the old tasks in its list, so they are counted twice)")
     a = ap.parse_args()
     windows, classifiers = window_names(), {}
+    stale = {}
+    for item in a.stale:
+        w, rest = item.split(":")
+        st, n = rest.split("=")
+        stale[(w, st.upper())] = int(n)
     for m in a.models:
         if not MODEL_FPS[m].exists():
             sys.exit(f"Model file not found for {m}: {MODEL_FPS[m]}")
@@ -137,7 +146,10 @@ def main():
         state = load_state()
         print(f"\n=== {time.strftime('%F %T')}  windows done: {sum(v in ('done', 'empty') for v in state.values())}/{len(windows)} ===")
         for w in windows:
-            wid, c = w[:3], per.get(w[:3], Counter())
+            wid, c = w[:3], Counter(per.get(w[:3], Counter()))
+            for (sw, st), k in stale.items():
+                if sw == wid:
+                    c[st] = max(0, c[st] - k)
             n, active, ok, bad = sum(c.values()), c["RUNNING"] + c["READY"] + c["CANCEL_REQUESTED"], c["COMPLETED"], c["FAILED"]
             local = len(local_tiles(w))
             line = f"  {w}  tasks {n:>3} (completed {ok}, running {c['RUNNING']}, queued {c['READY']}, failed {bad})  on disk {local:>3}"
@@ -151,7 +163,7 @@ def main():
             elif local < ok:
                 print(f"{line}  -> waiting for downloads")
             else:
-                reasons = {failure_reason(t) for t in failed[wid]}
+                reasons = {failure_reason(t) for t in failed[wid][:bad]}
                 other = sorted(r for r in reasons if "no bands" not in r.lower())
                 if other:
                     print(f"{line}  -> BLOCKED by failed tasks: {other[:2]}. Fix the cause and rerun the export for this window.")

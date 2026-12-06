@@ -33,7 +33,7 @@ BASE = Path("data/transfer_cities/pixel_postprocessing")
 CASES = {
     "zs50": ("Zero-shot t=0.5", BASE / BOX / "damage_by_area_t050.csv"),
     "zs67": ("Zero-shot t=0.67", BASE / BOX / "damage_by_area_t067.csv"),
-    "rt41": (f"Retrained t={RT}", BASE / f"{BOX}_RETRAINED" / f"damage_by_area_{threshold_tag(RT)}.csv"),
+    "rt": (f"Retrained t={RT}", BASE / f"{BOX}_RETRAINED" / f"damage_by_area_{threshold_tag(RT)}.csv"),
 }
 OUT_FP = BASE / f"{BOX}_model_comparison_by_neighbourhood.csv"
 GOVERNORATE = "Governorate"
@@ -76,7 +76,7 @@ def main():
 
     big = comb[comb["n_buildings"] >= a.min_buildings]
     print(f"\n3. TOP {a.top} IN COMMON")
-    pairs = [("zs67", "rt41"), ("zs50", "rt41"), ("zs50", "zs67")]
+    pairs = [("zs67", "rt"), ("zs50", "rt"), ("zs50", "zs67")]
     for label, frame, suffix in ((f"by number damaged (all {len(comb)} neighbourhoods)", comb, "_damaged"),
                                  (f"by share damaged (neighbourhoods with at least {a.min_buildings} buildings: {len(big)})", big, "_pct")):
         print(f"\n  {label}")
